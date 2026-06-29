@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Country Search</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f2f2f2; text-align: center; }
+input, button { padding: 10px; margin: 10px; font-size: 16px; }
+button { cursor: pointer; }
+.card { width: 280px; margin: 20px auto; padding: 15px; border: 2px solid #333; border-radius: 10px; background: white; }
+img { width: 150px; }
+</style>
+</head>
+<body>
+
+<h2>Country Search</h2>
+<input id="countryname" placeholder="Enter Country Name">
+<button onclick="searchCountry()">Search</button>
+
+<div class="card">
+  <h2 id="country"></h2>
+  <img id="flag" src="" alt="Country Flag">
+  <p><b>Capital:</b> <span id="capital"></span></p>
+  <p><b>Population:</b> <span id="population"></span></p>
+  <p><b>Region:</b> <span id="region"></span></p>
+  <p><b>Currency:</b> <span id="currency"></span></p>
+  <p><b>GDP:</b> <span id="gdp"></span></p>
+</div>
+
+<script>
+async function searchCountry() {
+  const country = document.getElementById("countryname").value.trim();
+
+  if (!country) {
+    alert("Please enter a country name!");
+    return;
+  }
+
+  try {
+    const response = await fetch(`https://api.api-ninjas.com/v1/country?name=${country}`, {
+      headers: { "X-Api-Key": "3cbRgWEtef7gMJxGJ8x1pos7Xwd6t0b7S84lAGOS" }  // ← paste your key here
+    });
+
+    if (!response.ok) throw new Error("Not found");
+
+    const data = await response.json();
+
+    if (data.length === 0) throw new Error("Not found");
+
+    const c = data[0];
+
+    document.getElementById("country").textContent = c.name;
+    document.getElementById("flag").src = `https://flagcdn.com/w320/${c.iso2.toLowerCase()}.png`;
+    document.getElementById("capital").textContent = c.capital;
+    document.getElementById("population").textContent = (c.population * 1000).toLocaleString();
+    document.getElementById("region").textContent = c.region;
+    document.getElementById("currency").textContent = c.currency.name + " (" + c.currency.code + ")";
+    document.getElementById("gdp").textContent = "$" + c.gdp.toLocaleString() + " Billion";
+
+  } catch (error) {
+    alert("Country Not Found! Check your API key or country name.");
+  }
+}
+</script>
+
+</body>
+</html>
